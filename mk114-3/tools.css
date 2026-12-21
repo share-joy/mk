@@ -1,0 +1,42 @@
+/* 分享版：畫筆＋聚光燈＋刷淡中國風底圖（2026-12-21 老師：聚光燈移上方、筆的顏色攤開放下方、背景加刷淡的中國風圖） */
+
+/* ── 底圖：封面的霧山＋竹子，刷淡放在講義後面 ── */
+#app{position:relative;isolation:isolate;background:transparent}
+#app::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url("mk114-3/cv-mist.webp") left bottom/min(70%,900px) auto no-repeat,
+             url("mk114-3/cv-bamboo.webp") right 40px top 60px/min(26%,340px) auto no-repeat,
+             #fbf8f3;
+  opacity:1}
+#app::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(251,248,243,.86)}
+#stage{background:transparent}
+
+/* ── 畫布 ── */
+.pg{position:relative}
+.ink-cv{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+body.ink-on .pg.act .ink-cv{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.ink-on.ink-er .pg.act .ink-cv{cursor:cell}
+body.ink-on.ink-pencil .pg.act .ink-cv{touch-action:pan-y}
+
+/* ── 上方：聚光燈 ── */
+.top .tk-spot{display:inline-flex;align-items:center;gap:6px}
+.top .tk-spot .rs{display:none;gap:4px}
+body.spot-on .top .tk-spot .rs{display:inline-flex}
+.top .tk-spot .rs button{padding:5px 9px}
+
+/* ── 下方翻頁列：筆的顏色常駐 ── */
+.nav{flex-wrap:wrap;gap:8px}
+.tk-pal{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;flex:1;min-width:0}
+.tk-pal .sep{width:1px;height:26px;background:#d3c4a8;margin:0 4px}
+.nav .tk-pal button{padding:0;min-width:40px;height:40px;border-radius:9px;background:#fbf8f1;color:#2b2420;border:1px solid #c9b99c;box-shadow:none;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.nav .tk-pal button.on{background:#2b2420;color:#fff;border-color:#2b2420}
+.nav .tk-pal .sw{width:34px;min-width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c9b99c}
+.nav .tk-pal .sw.on{border-color:#fff;box-shadow:0 0 0 3px #2b2420}
+.nav .tk-pal .wd i{display:block;border-radius:50%;background:currentColor}
+.nav .tk-pal .hand{font-size:16px;padding:0 10px}
+#num{white-space:nowrap}
+body:not(.ink-on) .tk-pal .tool{opacity:.45}
+
+/* ── 聚光燈遮罩 ── */
+#spot{position:fixed;inset:0;z-index:15;display:none;cursor:none;
+  background:radial-gradient(circle var(--r,180px) at var(--x,50%) var(--y,50%),transparent 0,transparent calc(var(--r,180px) - 2px),rgba(10,6,2,var(--a,.86)) var(--r,180px))}
+body.spot-on #spot{display:block}
