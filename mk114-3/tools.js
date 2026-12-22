@@ -1,8 +1,4 @@
-/* 分享版：畫筆＋聚光燈（2026-12-21）
-   版面（老師 12/21）：聚光燈在上方工具列；筆的顏色常駐在下方翻頁列，點顏色就能直接畫，點「✋」回到一般點選。
-   畫筆：每頁一張畫布貼在頁面上（跟著頁面捲動），筆跡以向量存起來，換頁再回來還在；Apple Pencil 用過後手指不畫（防手掌）。
-   聚光燈：滑鼠移動／手指拖曳移動光圈；點一下會點到下面的東西（可開答案）；小中大或 Ctrl＋滾輪調大小。
-   鍵盤：P 筆開關、E 橡皮擦、Z 復原、L 聚光燈、Esc 關工具。 */
+/* 畫筆＋聚光燈＋配對。鍵盤：P 筆、E 橡皮擦、Z 復原、L 聚光燈、Esc 關工具。 */
 (function(){
   var $=function(id){return document.getElementById(id);};
   var COLORS=[['#d62828','紅'],['#1d4ed8','藍'],['#15803d','綠'],['#2b2420','黑'],['#f4c430','螢光黃']],WIDTHS=[3,6,12];
@@ -113,6 +109,51 @@
     if(e.ctrlKey||e.shiftKey){e.preventDefault();st.r=Math.max(70,Math.min(500,st.r+(e.deltaY<0?20:-20)));sync();return;}
     var s=$('stage');if(s)s.scrollTop+=e.deltaY;
   },{passive:false});
+
+  /* ---------- 🔗 配對 ---------- */
+  var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var RL=LOCAL?'http://127.0.0.1:8787/':'https://pair.share-joy.workers.dev/';
+  var RK='sj_room_v1',RON='sj_room_on_v1',KK='sj_key_v1',AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function rnd(n){var a=new Uint8Array(n),s='';crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=AB[a[i]%AB.length];return s;}
+  function newRoom(){return rnd(6);}
+  function lsg(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+  function lss(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var room=lsg(RK);if(!room){room=newRoom();lss(RK,room);}
+  var key24=lsg(KK);if(key24.length<16){key24=rnd(24);lss(KK,key24);}
+  var roomOn=lsg(RON)==='1',lastSent='',roomMsg='',retryT=0;
+  var phoneUrl=new URL('../p.html',location.href).href.replace(/\?.*$/,'');
+  var rb=document.createElement('span');rb.className='tk-room';
+  rb.innerHTML='<button id="tkRoom" type="button" title="配對">🔗 配對</button>'+
+    '<div id="tkRoomBox" hidden><div class="rm-h">配對</div>'+
+    '<div class="rm-s">配對碼</div><div class="rm-c"></div><div class="rm-s rm-on"></div>'+
+    '<div class="rm-b"><button type="button" id="tkRoomNew">換一組碼</button><button type="button" id="tkRoomX">關閉</button></div></div>';
+  if(top)top.insertBefore(rb,sp||null);
+  function paintRoom(){
+    var b=$('tkRoomBox');b.querySelector('.rm-c').textContent=room;
+    b.querySelector('.rm-on').textContent=roomOn?(roomMsg||'連線中…'):'';
+    b.querySelector('.rm-on').classList.toggle('bad',!!roomMsg&&roomMsg.charAt(0)!=='✓');
+    $('tkRoom').classList.toggle('on',roomOn);
+  }
+  function sendPos(force){
+    if(!roomOn||!window.MK)return;var p=actPage();if(!p)return;
+    var i=+p.getAttribute('data-i'),pg=MK.pages[i]||{},msg=JSON.stringify({c:MK.code,p:i+1,n:MK.pages.length,sec:pg.kind==='q'?'第 '+pg.n+' 題':(pg.sec||'')});
+    if(msg===lastSent&&!force)return;lastSent=msg;clearTimeout(retryT);
+    var r=room,say=function(t){if(r===room){roomMsg=t;paintRoom();}};
+    fetch(RL,{method:'POST',body:JSON.stringify({r:r,k:key24,pos:JSON.parse(msg)})}).then(function(x){return x.json();}).then(function(d){
+      if(d.ok)say('✓ 已開啟');
+      else if(d.error==='taken')say('這組碼有人在用，請按「換一組碼」');
+      else say('連線失敗，請換一組碼');
+    }).catch(function(){
+      say('連不上網路，重試中…');
+      if(r===room&&msg===lastSent){clearTimeout(retryT);retryT=setTimeout(function(){sendPos(true);},5000);}
+    });
+  }
+  $('tkRoom').onclick=function(){var b=$('tkRoomBox');b.hidden=!b.hidden;if(!b.hidden){roomOn=true;lss(RON,'1');paintRoom();sendPos(true);}};
+  $('tkRoomX').onclick=function(){$('tkRoomBox').hidden=true;};
+  $('tkRoomNew').onclick=function(){room=newRoom();lss(RK,room);roomMsg='';paintRoom();sendPos(true);};
+  var sendT=0;
+  if(stage)new MutationObserver(function(){clearTimeout(sendT);sendT=setTimeout(function(){sendPos(false);},150);}).observe(stage,{subtree:true,attributes:true,attributeFilter:['class']});
+  paintRoom();setTimeout(function(){sendPos(true);},500);
 
   /* ---------- 鍵盤 ---------- */
   document.addEventListener('keydown',function(e){

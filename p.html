@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>配對</title>
+<style>
+
+:root{--bg:#faf6f0;--card:#fffdf9;--ink:#2b2420;--mut:#857669;--line:#e6ddd0;--pri:#a8431d;
+  --tc:#b3261e;--wb:#2e6b4f;--wbbg:#e3f2ea;--ex:#1f5f8b;--jia:#5b4b9a}
+@media (prefers-color-scheme: dark){:root{--bg:#1d1916;--card:#2a2420;--ink:#efe6dc;--mut:#a8998c;--line:#3d352f;--pri:#e59a6d;
+  --tc:#ff8f86;--wb:#7fd1a8;--wbbg:#1f3b2f;--ex:#8cc3ea;--jia:#b5a6f0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","PMingLiU",serif;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.row{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#aaa;flex:none}.dot.on{background:#2e9d5b;box-shadow:0 0 0 3px rgba(46,157,91,.2)}.dot.bad{background:#c0392b}
+.st{font-size:13px;color:var(--mut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:14px;white-space:nowrap}
+.btn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.where{margin-top:6px;font-size:15px;font-weight:700}.where small{font-weight:400;color:var(--mut);margin-left:6px}
+#join{padding:22px 16px}
+#join h1{font-size:20px;margin:0 0 6px}#join p{color:var(--mut);font-size:14px;line-height:1.7;margin:0 0 14px}
+#code{font:inherit;font-size:30px;letter-spacing:.3em;text-transform:uppercase;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:center}
+#go{width:100%;margin-top:12px;font-size:17px;padding:11px}
+#main{padding:6px 14px 90px;display:none}
+body.joined #main{display:block}body.joined #join{display:none}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.nav .btn{flex:1;font-size:16px;padding:9px}
+body:not(.joined) .nav{display:none}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+
+.it{margin:8px 0 10px;line-height:1.8;font-size:15.5px;overflow-wrap:anywhere}
+.k{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:5px;vertical-align:1px;color:#fff;background:#6d6157}
+.k.m{background:#3f7d5c}.k.a{background:#3d6aa8}.k.g{background:#b3261e}.k.s{background:#7a5aa6}.k.t{background:#6d6157}
+.hjans{font-weight:600}.mkn-ans .hjans{color:var(--tc)}.mkn-key{margin-top:3px;color:var(--tc);font-weight:600}
+.mkn-ul{list-style:none;margin:4px 0 0;padding:0}
+.mkn-ul li{margin:0 0 8px;padding:6px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.mkn-ul li.ok{background:var(--wbbg);border-color:var(--wb)}
+.mkn-l{font-weight:700;margin-right:6px;color:var(--mut)}.mkn-ul li.ok .mkn-l{color:var(--wb)}
+.mkn-o{font-weight:700}.mkn-tr,.mkn-w{display:block;margin-top:2px}.mkn-tr{color:var(--ex)}.mkn-w{color:var(--wb)}
+.mkn-tr i,.mkn-w i{font-style:normal;font-size:11.5px;border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-right:6px;vertical-align:1px}
+.mkn-note{color:var(--jia)}
+details{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px;line-height:1.75}
+summary{font-weight:700;cursor:pointer}
+.src{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row"><span class="dot" id="dot"></span><span class="st" id="st">尚未配對</span>
+    <button class="btn on" id="follow" type="button" hidden>跟著平板</button><button class="btn" id="leave" type="button" hidden>換配對碼</button></div>
+  <div class="where" id="where" hidden></div>
+</div>
+<div id="join">
+  <h1>配對</h1>
+  <p>在平板的講義按上方「🔗 配對」，輸入畫面上的 6 碼。<br>連上之後，平板翻到哪一頁，這裡就跟著顯示那一頁。</p>
+  <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">
+  <button class="btn on" id="go" type="button">配對</button>
+</div>
+<div id="main"><div id="body"></div></div>
+<div class="nav"><button class="btn" id="prev" type="button">◂ 上一頁</button><button class="btn" id="next" type="button">下一頁 ▸</button></div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var RL=LOCAL?'http://127.0.0.1:8787':'https://pair.share-joy.workers.dev',K='sj_pair_v1';
+  var room='',ws=null,pingT=0,pollT=0,reT=0,heard=0,got=false,code='',cur=1,n=0,remote=1,follow=true,tries=0;
+  window.SJ_NOTES=window.SJ_NOTES||{};
+  function status(t,c){$('st').textContent=t;$('dot').className='dot'+(c?' '+c:'');}
+  function loadNotes(c,cb){
+    if(SJ_NOTES[c])return cb();
+    var s=document.createElement('script');s.src=encodeURIComponent(c)+'/d.js?v=1';s.onload=cb;s.onerror=function(){status('找不到這份講義的資料','bad');};document.head.appendChild(s);
+  }
+  function render(){
+    var D=SJ_NOTES[code];if(!D)return;
+    n=Math.max(n,Object.keys(D.pages).reduce(function(a,k){return Math.max(a,+k);},0));
+    var h=D.pages[String(cur)],sec=(D.secs&&D.secs[String(cur)])||'';
+    $('where').hidden=false;$('where').innerHTML=D.title+'<small>第 '+cur+(n?' / '+n:'')+' 頁'+(sec?'　'+sec:'')+(follow?'':'（自己翻）')+'</small>';
+    $('body').innerHTML=h||'<div class="empty">這一頁沒有資料</div>';
+    window.scrollTo(0,0);
+  }
+  function show(c,p){
+    var go=function(){code=c;cur=Math.max(1,p|0);render();};
+    if(code!==c)loadNotes(c,go);else go();
+  }
+  function onPos(d){
+    if(!d||!/^[\w-]+$/.test(d.c||'')){if(!got)$('body').innerHTML='<div class="empty">等平板翻頁……<br>（平板要先按「🔗 配對」，配對碼要一樣）</div>';return;}
+    var same=got&&d.p===remote&&d.c===code;
+    got=true;if(d.n)n=d.n;remote=d.p|0;
+    if(same)return;   /* 重新連線收到同一頁時不重畫，免得捲到一半跳回最上面 */
+    if(follow||code!==d.c)show(d.c,d.p);
+  }
+  function join(r){
+    r=(r||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!/^[A-HJ-NP-Z2-9]{6}$/.test(r)){status(r.length===6?'配對碼不對，請再看一次':'配對碼是 6 碼','bad');return;}
+    room=r;got=false;tries=0;try{localStorage.setItem(K,r);}catch(e){}
+    document.body.classList.add('joined');$('leave').hidden=false;$('follow').hidden=false;
+    status('配對中…（'+r+'）');
+    open();
+  }
+  function live(){status((got?'已配對　':'已連上，等平板　')+room,'on');}
+  function shut(){
+    clearInterval(pingT);clearInterval(pollT);clearTimeout(reT);pingT=pollT=reT=0;
+    if(ws){var w=ws;ws=null;w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close();}catch(e){}}
+  }
+  function poll(){
+    var r=room;
+    fetch(RL+'/last?r='+r,{cache:'no-store'}).then(function(x){return x.json();}).then(function(d){
+      if(r!==room||!pollT)return;if(d.ok){onPos(d.pos);live();}
+    }).catch(function(){if(r===room&&pollT)status('連線中斷，重新連線中…','bad');});
+  }
+  function lost(){
+    shut();if(!room)return;
+    pollT=setInterval(poll,3000);poll();   /* 即時連線斷了，先每 3 秒問一次 */
+    tries++;reT=setTimeout(open,Math.min(30000,3000*tries));
+  }
+  function open(){
+    var keep=pollT;pollT=0;shut();pollT=keep;
+    var w;try{w=new WebSocket(RL.replace(/^http/,'ws')+'/ws?r='+room);}catch(e){lost();return;}
+    ws=w;heard=Date.now();
+    w.onmessage=function(e){
+      heard=Date.now();if(e.data==='pong')return;
+      var d;try{d=JSON.parse(e.data);}catch(x){return;}
+      tries=0;clearInterval(pollT);pollT=0;if(d.ok){onPos(d.pos);live();}
+    };
+    w.onclose=w.onerror=function(){if(ws===w)lost();};
+    pingT=setInterval(function(){
+      if(Date.now()-heard>70000){lost();return;}
+      if(w.readyState===1)try{w.send('ping');}catch(e){}
+    },30000);
+  }
+  $('go').onclick=function(){join($('code').value);};
+  $('code').addEventListener('keydown',function(e){if(e.key==='Enter')join(this.value);});
+  $('leave').onclick=function(){shut();room='';got=false;code='';n=0;$('body').innerHTML='';try{localStorage.removeItem(K);}catch(e){}document.body.classList.remove('joined');$('leave').hidden=true;$('follow').hidden=true;$('where').hidden=true;status('尚未配對');$('code').value='';$('code').focus();};
+  $('follow').onclick=function(){follow=!follow;this.classList.toggle('on',follow);this.textContent=follow?'跟著平板':'自己翻';if(follow&&code)show(code,remote);else render();};
+  function step(d){if(!code)return;follow=false;$('follow').classList.remove('on');$('follow').textContent='自己翻';cur=Math.max(1,Math.min(n||999,cur+d));render();}
+  $('prev').onclick=function(){step(-1);};$('next').onclick=function(){step(1);};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&room){tries=0;open();}});
+  var q=(location.search.match(/[?&]r=([A-Za-z0-9]{6})/)||[])[1],saved='';try{saved=localStorage.getItem(K)||'';}catch(e){}
+  if(q||saved)join(q||saved);
+})();
+</script>
+</body>
+</html>

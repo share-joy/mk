@@ -1,4 +1,4 @@
-/* 分享版：畫筆＋聚光燈＋刷淡中國風底圖（2026-12-21 老師：聚光燈移上方、筆的顏色攤開放下方、背景加刷淡的中國風圖） */
+/* 畫筆＋聚光燈＋底圖 */
 
 /* ── 底圖：封面的霧山＋竹子，刷淡放在講義後面 ── */
 #app{position:relative;isolation:isolate;background:transparent}
@@ -40,3 +40,14 @@ body:not(.ink-on) .tk-pal .tool{opacity:.45}
 #spot{position:fixed;inset:0;z-index:15;display:none;cursor:none;
   background:radial-gradient(circle var(--r,180px) at var(--x,50%) var(--y,50%),transparent 0,transparent calc(var(--r,180px) - 2px),rgba(10,6,2,var(--a,.86)) var(--r,180px))}
 body.spot-on #spot{display:block}
+
+/* ── 🔗 配對 ── */
+.top .tk-room{position:relative;display:inline-flex}
+#tkRoomBox{position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:300px;background:#fffdf9;border:1px solid #c9b99c;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(60,40,20,.25);color:#2b2420;text-align:center}
+#tkRoomBox .rm-h{font-weight:700;font-size:18px;color:#a8431d;margin-bottom:6px}
+#tkRoomBox .rm-s{font-size:14px;color:#5b524b;margin-top:8px}
+#tkRoomBox .rm-u{font-size:15px;font-weight:700;word-break:break-all}
+#tkRoomBox .rm-c{font-size:42px;font-weight:700;letter-spacing:.18em;color:#2b2420;font-family:Consolas,"Courier New",monospace}
+#tkRoomBox .rm-on{color:#2f6b4f;font-weight:700}
+#tkRoomBox .rm-on.bad{color:#b3261e}
+#tkRoomBox .rm-b{display:flex;gap:8px;justify-content:center;margin-top:12px}
