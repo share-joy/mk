@@ -1,4 +1,37 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>模擬考國文檢討</title>
-<meta http-equiv="refresh" content="0; url=mk114-3/"></head>
-<body><p><a href="mk114-3/">114-3 第三次聯合模擬考　國文檢討</a></p></body></html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國文考卷檢討</title>
+<style>
+@font-face{font-family:"OvMing";src:url("ov/ming-r.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"OvMing";src:url("ov/ming-b.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--moon:#edf1ec;--ink:#22282a;--soft:#5a6765;--zhu:#a8352a;--line:#c3cfc9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--moon);color:var(--ink);font-family:"OvMing","Noto Serif TC","PMingLiU",serif;line-height:1.5}
+h1,h2,p{margin:0}
+.bg{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.bg img{position:absolute}
+.mist{left:-3%;bottom:-2%;width:min(52vw,820px);opacity:.42}
+.bamboo{right:-2%;top:-3%;height:min(88%,900px);opacity:.42}
+.page{position:relative;z-index:0;min-height:100svh;padding:clamp(28px,8vh,90px) clamp(20px,7vw,132px)}
+h1{font-size:clamp(32px,4vw,72px);letter-spacing:.04em;line-height:1.3;margin-bottom:clamp(30px,8vh,88px)}
+.grp{margin-bottom:clamp(28px,6vh,60px)}
+h2{font-size:clamp(22px,2vw,36px);margin-bottom:clamp(12px,2vh,20px)}
+.row{display:flex;flex-wrap:wrap;gap:clamp(14px,1.6vw,28px)}
+.c{display:grid;place-content:center;min-width:clamp(230px,24vw,440px);min-height:clamp(104px,19vh,200px);padding:14px 30px;border-radius:10px;font-size:clamp(26px,2.5vw,46px);color:#17302e;font-weight:700;text-align:center;text-decoration:none;background:url("ov/glaze.webp") center/cover #a9c4c0;
+ box-shadow:inset 0 2px 2px rgba(255,255,255,.75),inset 0 -3px 5px rgba(40,72,68,.34),inset 0 0 0 1px rgba(222,224,208,.8),0 1px 2px rgba(38,58,54,.35),0 12px 22px -6px rgba(38,58,54,.42);transition:transform .18s}
+.c:hover{transform:translateY(-3px)}
+.c:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--zhu);outline-offset:4px;border-radius:7px}
+@media (max-width:820px){
+ .c{width:100%;min-height:96px}
+ .bamboo{height:420px;right:-26%}.mist{width:130%}
+}
+@media (prefers-reduced-motion:reduce){.c{transition:none}}
+</style></head>
+<body>
+<div class="page">
+  <div class="bg"><img class="mist" src="ov/mist.webp" alt=""><img class="bamboo" src="ov/bamboo.webp" alt=""></div>
+  <h1>選一份考卷</h1>
+<section class="grp"><h2>114 學年度</h2><div class="row"><a class="c" href="mk114-3/index.html">第三次模擬考</a></div></section>
+</div>
+</body></html>
